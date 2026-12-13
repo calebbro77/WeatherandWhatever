@@ -4,6 +4,7 @@
 A React weather app built on the OpenWeatherMap API. Search any city (or use your location) to see current conditions and a 5-day forecast, then get recipes, activity ideas and a Spotify playlist matched to the weather's "mood".
 
 **Live site:** https://weatherandwhatever.onrender.com
+
 **Repository:** https://github.com/calebbro77/WeatherandWhatever
 
 ## Features
@@ -155,4 +156,6 @@ render.yaml                     Render deployment blueprint
 ## Notes for evaluation
 - "Use my location" needs HTTPS or `localhost` (a browser rule), so it works locally and on the deployed site but not over a LAN IP.
 - The Spotify player needs a network connection to Spotify; everything else works without it.
+- The live site is on Render's free plan, so the first visit after it has been idle can take 30–60 seconds to wake up.
+- The app itself logs nothing to the browser console. Any console messages come from inside the embedded Spotify player (a third-party iframe).
 - Running `npm test` covers mood classification, southern-hemisphere seasons, forecast grouping by local day and recipe scoring.

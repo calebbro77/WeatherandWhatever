@@ -3,8 +3,8 @@
 
 A React weather app built on the OpenWeatherMap API. Search any city (or use your location) to see current conditions and a 5-day forecast, then get recipes, activity ideas and a Spotify playlist matched to the weather's "mood".
 
-**Live site:** _add your Render URL here_
-**Repository:** _add your GitHub URL here_
+**Live site:** https://weatherandwhatever.onrender.com
+**Repository:** https://github.com/calebbro77/WeatherandWhatever
 
 ## Features
 - **City search or your location**: search by name (with a pick-list when several places match), "Use my location" (browser geolocation), or **Surprise me** for a random city. Recent searches are kept as chips.

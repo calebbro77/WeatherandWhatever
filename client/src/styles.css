@@ -1,0 +1,313 @@
+/* =============================================================================
+   Weather & Whatever: global styles
+   Look: chunky "neo-brutalist" cards: white panels, 2px black borders,
+   square corners, hard offset shadows that grow on hover and press on click.
+   ========================================================================== */
+
+/* ---- Theme tokens (light) -------------------------------------------------- */
+:root {
+  --ink: #18181b;          /* borders, text, shadows */
+  --paper: #ffffff;        /* card background */
+  --on-pop: #18181b;       /* text on bright fills (yellow, pastels): dark in both themes */
+  --zinc-100: #f4f4f5; --zinc-200: #e4e4e7; --zinc-300: #d4d4d8; --zinc-500: #71717a;
+  --sun: #ffd23f;          /* "Surprise me", selected forecast day */
+  --rain: #3b82c4; --rain-on: #1e5a94;
+  --dots: #0000001a;       /* page dot grid */
+  --bg: var(--mood-bg, #f7f3eb); /* page background: follows the mood */
+  --accent: #9c5f3a;       /* mood colour: hero shadow, badges, meters */
+  --hl: color-mix(in srgb, var(--accent) 35%, transparent); /* title marker colour */
+  --shadow: 5px 5px 0 0 var(--ink);
+  --shadow-hover: 7px 7px 0 0 var(--ink);
+  --font: 'Archivo Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--font);
+  color-scheme: light;
+}
+
+/* ---- Mood themes (set on <html> by App.jsx) -------------------------------- */
+[data-mood=sunny]  { --mood-bg: #fff3d1; --accent: #f59e0b }
+[data-mood=hot]    { --mood-bg: #ffe6cc; --accent: #ef6c2f }
+[data-mood=rainy]  { --mood-bg: #dce5ec; --accent: #3b82c4 }
+[data-mood=snowy]  { --mood-bg: #eaf2f8; --accent: #71c7f6 }
+[data-mood=cold]   { --mood-bg: #e6eef3; --accent: #5b8db5 }
+[data-mood=cloudy] { --mood-bg: #e7e9e4; --accent: #7c9a74 }
+[data-mood=stormy] { --mood-bg: #c5cfd8; --accent: #6d5bd0 }
+[data-mood=windy]  { --mood-bg: #f3e6d6; --accent: #c2703d }
+[data-mood=mild]   { --mood-bg: #eef5ea; --accent: #5fae6b }
+[data-season=autumn][data-mood=mild] { --mood-bg: #f3e3d0; --accent: #c2703d }
+
+/* ---- Dark theme (data-theme on <html>, toggled in Header) ------------------- */
+/* Same structure, swapped tokens: light lines on dark cards; the mood still tints the page. */
+[data-theme=dark] {
+  --ink: #ececef;
+  --paper: #1c1c21;
+  --zinc-100: #26262c; --zinc-200: #34343c; --zinc-300: #4a4a53; --zinc-500: #a1a1aa;
+  --rain: #5b9bd8; --rain-on: #9cc6ee;
+  --dots: #ffffff12;
+  --bg: color-mix(in srgb, var(--mood-bg, #f7f3eb) 9%, #111114);
+  --hl: color-mix(in srgb, var(--accent) 45%, transparent);
+  color-scheme: dark;
+}
+
+/* ---- Section highlight colours (marker behind titles) ------------------------- */
+section[aria-labelledby=fc]   { --hl: #9fd8ffaa }
+section[aria-labelledby=todo] { --hl: #a7f3c5aa }
+section[aria-labelledby=eat]  { --hl: #ffc29eaa }
+section[aria-labelledby=book] { --hl: #ffb3c7aa }
+section[aria-labelledby=mus]  { --hl: #d4c4ffaa }
+[data-theme=dark] section[aria-labelledby] { --hl: color-mix(in srgb, var(--hl-dark, var(--accent)) 40%, transparent) }
+[data-theme=dark] section[aria-labelledby=fc]   { --hl-dark: #4aa8e8 }
+[data-theme=dark] section[aria-labelledby=todo] { --hl-dark: #34c07a }
+[data-theme=dark] section[aria-labelledby=eat]  { --hl-dark: #e8804a }
+[data-theme=dark] section[aria-labelledby=book] { --hl-dark: #e85a85 }
+[data-theme=dark] section[aria-labelledby=mus]  { --hl-dark: #8f6ff0 }
+
+/* ---- Base ------------------------------------------------------------------ */
+* { box-sizing: border-box }
+body {
+  margin: 0; color: var(--ink); background-color: var(--bg); transition: background-color .6s;
+  /* faint dot grid behind everything */
+  background-image: radial-gradient(var(--dots) 1px, transparent 1px); background-size: 18px 18px;
+}
+::selection { background: var(--sun); color: #000 }
+.app { max-width: 1040px; margin: 0 auto; padding: 1.5rem 1.25rem }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) } /* screen-reader only */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+section { margin: 2rem 0 }
+
+/* ---- Typography ------------------------------------------------------------ */
+h1, h2, h3, .title, .section-title { font-weight: 900; letter-spacing: -.02em; font-stretch: 112.5% }
+h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem) }
+.section-title { display: flex; align-items: center; gap: .5rem; font-size: 1.5rem; margin: 0 0 1rem }
+/* Marker-swipe highlight behind titles: draws in on load, fills the title on hover.
+   Colour comes from --hl (per section above, mood accent elsewhere). */
+.hl {
+  padding: 0 .2em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(var(--hl), var(--hl)); background-repeat: no-repeat;
+  background-position: 0 90%; background-size: 100% 45%;
+  transition: background-size .3s ease; animation: swipe .7s cubic-bezier(.2, .8, .2, 1) .15s backwards;
+}
+.section-title .hl { display: inline-block; rotate: -1deg; transition: background-size .3s ease, rotate .2s }
+.section-title:hover .hl { rotate: 0deg }
+.section-title:hover .hl, .card:hover .title .hl, .card-hero .title .hl { background-size: 100% 100% }
+.tagline { margin: .4rem 0 0; font-weight: 600 }
+.quote { font-style: italic; margin: .4rem 0 .8rem }
+.note { font-size: .8rem; color: var(--zinc-500); margin: .6rem 0 0 }
+.desc { text-transform: capitalize }
+
+/* ---- Cards: tilted stickers that straighten on hover ------------------------ */
+.card { background: var(--paper); border: 2px solid var(--ink); padding: 1.1rem 1.1rem 1.4rem; box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s, rotate .2s }
+.card-lift:hover, .card-click:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); rotate: 0deg }
+/* alternating tilts inside grids */
+:is(.recipes, .activities, .forecast) > .card:nth-child(3n+1) { rotate: -1.2deg }
+:is(.recipes, .activities, .forecast) > .card:nth-child(3n+2) { rotate: .9deg }
+:is(.recipes, .activities, .forecast) > .card:nth-child(3n)   { rotate: -.5deg }
+.card-hero { rotate: -.4deg }
+.detail, .music { rotate: .3deg }
+.recipe.open { rotate: 0deg } /* straighten while reading a recipe */
+.card-click { cursor: pointer; font: inherit; color: inherit; text-align: center }
+.card-click:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 0 var(--ink) }
+.card-hero { border-width: 3px; box-shadow: 6px 6px 0 0 var(--accent) }
+.card-hero:hover { box-shadow: 9px 9px 0 0 var(--accent) }
+.empty { box-shadow: 5px 5px 0 0 var(--zinc-300); border-style: dashed }
+
+/* ---- Buttons --------------------------------------------------------------- */
+.btn {
+  font: inherit; font-weight: 700; color: var(--ink); background: var(--paper); text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 44px; padding: .5rem 1rem; border: 2px solid var(--ink); border-radius: 0;
+  box-shadow: 3px 3px 0 0 var(--ink); cursor: pointer; transition: transform .1s, box-shadow .1s, background .15s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 5px 5px 0 0 var(--ink); background: var(--zinc-100) }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 var(--ink) }
+.btn:disabled { opacity: .6; cursor: wait; transform: none }
+.btn-dark { background: var(--ink); color: var(--paper) }
+.btn-dark:hover { background: color-mix(in srgb, var(--ink) 80%, var(--paper)) }
+.btn-sun { background: var(--sun); color: var(--on-pop) }
+.btn-sun:hover { background: #ffdf70 }
+.btn-block { width: 100%; margin-top: .8rem }
+.btn[aria-pressed=true] { background: var(--ink); color: var(--paper) }
+.btn-icon { padding: .5rem .7rem }
+
+/* ---- Chips & badges -------------------------------------------------------- */
+.chips, .recent { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem }
+.chip {
+  font: inherit; font-size: .85rem; font-weight: 700; color: var(--ink); background: var(--paper); cursor: pointer;
+  display: inline-flex; align-items: center; padding: .35rem .75rem; min-height: 34px;
+  border: 2px solid var(--ink); box-shadow: 2px 2px 0 0 var(--ink); transition: transform .1s, box-shadow .1s;
+}
+.chip:hover { transform: translateY(-1px); box-shadow: 3px 3px 0 0 var(--ink) }
+.chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 0 var(--ink) }
+.chip[aria-pressed=true] { background: var(--ink); color: var(--paper) }
+.chip-ghost { box-shadow: none; border-style: dashed }
+.label { align-self: center; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em }
+.badges { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .5rem }
+.badge { background: var(--zinc-200); padding: .15rem .5rem; font-size: .75rem; font-weight: 800; text-transform: capitalize }
+.badge-accent { background: var(--accent); color: #fff }
+.badge-soft { background: var(--zinc-100); border: 1px dashed var(--zinc-500) }
+
+/* ---- Header: sticker-stack title ------------------------------------------- */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap }
+.stickers { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; font-size: clamp(1.7rem, 5vw, 2.8rem); text-transform: uppercase; line-height: 1 }
+.sticker {
+  display: inline-block; padding: .18em .35em .12em; border: 3px solid var(--ink); box-shadow: 4px 4px 0 0 var(--ink);
+  transition: rotate .2s, transform .2s;
+}
+.sticker-sun   { background: var(--sun); color: var(--on-pop); rotate: -2deg }
+.sticker-ink   { background: var(--ink); color: var(--paper); rotate: 3deg; padding-inline: .3em }
+.sticker-paper { background: var(--paper); rotate: 1.5deg; box-shadow: 4px 4px 0 0 var(--accent) }
+.stickers:hover .sticker { animation: wiggle .4s ease-in-out }
+.stickers:hover .sticker:nth-child(2) { animation-delay: .05s }
+.stickers:hover .sticker:nth-child(3) { animation-delay: .1s }
+.tagline { margin-top: .8rem }
+.top-actions { display: flex; gap: .7rem; align-items: center }
+.segmented { display: flex }
+.segmented .btn { box-shadow: 3px 3px 0 0 var(--ink) }
+.segmented .btn + .btn { border-left: 0 }
+
+/* ---- Search ---------------------------------------------------------------- */
+.search-area { margin: 1.5rem 0 }
+.search { display: flex; gap: .6rem; margin-bottom: .8rem }
+.search input {
+  flex: 1; min-width: 0; font: inherit; font-weight: 600; min-height: 48px; padding: .5rem 1rem;
+  border: 2px solid var(--ink); border-radius: 0; box-shadow: inset 3px 3px 0 0 var(--zinc-200); background: var(--paper); color: var(--ink);
+}
+.quick { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .9rem }
+.choices { list-style: none; padding: 0; display: grid; gap: .5rem }
+.choices .btn { width: 100%; justify-content: flex-start }
+
+/* ---- Current weather ------------------------------------------------------- */
+.now { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; margin-top: 0 }
+.now .title { margin: 0; font-size: 2rem }
+.sub { margin: .3rem 0 0; font-weight: 600; color: var(--zinc-500) }
+.temp { font-size: 5rem; font-weight: 900; line-height: 1; margin-top: .6rem; font-stretch: 112.5% }
+.temp span { font-size: 1.4rem; font-weight: 700 }
+.float { animation: float 4s ease-in-out infinite }
+
+/* ---- Weather icons (WeatherIcon.jsx): line icon on a coloured tile ---------- */
+.wx {
+  display: inline-grid; place-items: center; width: var(--wx-size); height: var(--wx-size); flex-shrink: 0;
+  border: 2px solid var(--ink); box-shadow: 3px 3px 0 0 var(--ink); color: var(--on-pop); background: var(--paper);
+}
+.wx-sun   { background: var(--sun) }
+.wx-night { background: #2e2a5c; color: #fff4c2 }
+.wx-cloud { background: #e4e4e7 }
+.wx-rain  { background: #bfdbfe }
+.wx-snow  { background: #e0f2fe }
+.wx-storm { background: #c4b5fd }
+.now .wx { border-width: 3px; box-shadow: 5px 5px 0 0 var(--ink) }
+.stats { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; padding: 1rem 0 0; margin: 0; border-top: 2px dashed var(--zinc-300) }
+.stats li { display: flex; gap: .35rem; align-items: center; background: var(--zinc-100); padding: .35rem .6rem; font-size: .9rem }
+
+/* ---- Forecast -------------------------------------------------------------- */
+.forecast { display: grid; grid-template-columns: repeat(5, minmax(110px, 1fr)); gap: .9rem; overflow-x: auto; padding: 0 8px 10px 0 }
+.day { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: .8rem }
+.forecast > .day[aria-selected=true] { background: var(--sun); color: var(--on-pop); transform: translate(3px, 3px); box-shadow: 2px 2px 0 0 var(--ink); rotate: 0deg }
+.day-name { font-weight: 900; text-transform: uppercase; letter-spacing: .05em }
+.day-temps b { font-size: 1.15rem }
+.detail { margin-top: 1.2rem; animation: pop .25s ease-out }
+.detail-head { display: flex; gap: 1rem; align-items: center }
+.detail h3 { margin: 0 }
+.detail p { margin: .3rem 0 }
+.detail-body { flex: 1 }
+.meter { display: flex; align-items: center; gap: .5rem; margin-top: .5rem }
+.meter-track { flex: 1; max-width: 260px; height: 14px; border: 2px solid var(--ink); background: var(--zinc-100) }
+.meter-fill { display: block; height: 100%; background: var(--accent); transition: width .5s ease }
+
+/* ---- Hourly chart (HourlyChart.jsx) ------------------------------------------ */
+.hourly { margin-top: 1rem; padding-top: .8rem; border-top: 2px dashed var(--zinc-300) }
+.hourly-plot { position: relative; overflow: hidden; touch-action: pan-y; cursor: crosshair }
+.hourly-plot svg { display: block }
+.hourly-label { margin: .4rem 0 0; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em }
+.hourly .grid { stroke: var(--zinc-200); stroke-width: 1 }
+.hourly .baseline { stroke: var(--ink); stroke-width: 1.5 }
+.hourly .axis { font-size: 11px; fill: var(--zinc-500); font-weight: 600 }
+.hourly .point-label { font-size: 12px; font-weight: 800; fill: var(--ink) }
+.hourly .temp-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.hourly .temp-dot { fill: var(--sun); stroke: var(--ink); stroke-width: 2 }
+.hourly .rain-bar { fill: var(--rain); transition: fill .1s }
+.hourly .rain-bar.on { fill: var(--rain-on) }
+.hourly .crosshair { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3 }
+.tip {
+  position: absolute; top: 4px; transform: translateX(-50%); pointer-events: none;
+  display: flex; gap: .6rem; align-items: baseline; white-space: nowrap; font-size: .8rem;
+  background: var(--paper); border: 2px solid var(--ink); box-shadow: 2px 2px 0 0 var(--ink); padding: .2rem .5rem;
+}
+.table-view { margin-top: .6rem; font-size: .85rem }
+.table-view summary { cursor: pointer; font-weight: 700 }
+.table-view table { border-collapse: collapse; margin-top: .5rem; width: 100%; max-width: 360px }
+.table-view th, .table-view td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid var(--zinc-200) }
+
+/* ---- Recipes --------------------------------------------------------------- */
+.row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap }
+.row .section-title { margin-bottom: .8rem }
+.recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.2rem; align-items: start }
+.recipe .title { margin: .2rem 0; font-size: 1.2rem }
+.recipe.open { box-shadow: 6px 6px 0 0 var(--accent) }
+.meta { display: flex; gap: 1rem; font-size: .85rem; font-weight: 600; margin: 0 0 .6rem }
+.meta span { display: inline-flex; gap: .3rem; align-items: center }
+.recipe-body { margin-top: 1rem; padding-top: .6rem; border-top: 2px dashed var(--zinc-300); animation: pop .2s ease-out }
+.recipe-body h4 { margin: .6rem 0 .4rem }
+.recipe-body h4 small { font-weight: 500; color: var(--zinc-500); margin-left: .3rem }
+.checklist { padding-left: 0; list-style: none; margin: 0; display: grid; gap: .25rem; counter-reset: step }
+.check { display: flex; gap: .5rem; align-items: flex-start; cursor: pointer; padding: .25rem .3rem; transition: background .1s }
+.check:hover { background: var(--zinc-100) }
+.check input { accent-color: var(--ink); width: 1.1rem; height: 1.1rem; margin-top: .15rem; flex-shrink: 0 }
+.check.done span { text-decoration: line-through; color: var(--zinc-500) }
+.pager { text-align: center; font-size: .8rem; font-weight: 700; color: var(--zinc-500); margin-top: 1.2rem }
+.recipe-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem }
+.heart {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; cursor: pointer;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 0 var(--ink);
+  transition: transform .1s, box-shadow .1s, background .15s;
+}
+.heart:hover { transform: translateY(-1px); box-shadow: 3px 3px 0 0 var(--ink) }
+.heart.on { background: #ff6b8a; color: var(--on-pop); animation: pop-heart .3s ease-out }
+.count { font-size: .9rem; background: var(--ink); color: var(--paper); padding: .1rem .5rem }
+
+/* ---- Things to do ------------------------------------------------------------ */
+.activities { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.2rem }
+.activity .badge { display: inline-flex; align-items: center; gap: .3rem }
+.activity .title { font-size: 1.1rem; margin: .6rem 0 .3rem }
+.activity p { margin: 0 }
+.activities > .card { animation: pop .25s ease-out backwards }
+.activities > .card:nth-child(2) { animation-delay: .05s }
+.activities > .card:nth-child(3) { animation-delay: .1s }
+
+/* ---- Playlist -------------------------------------------------------------- */
+.player { border: 2px solid var(--ink); background: var(--ink); box-shadow: 3px 3px 0 0 var(--ink); margin: .5rem 0 1rem; line-height: 0 }
+.player iframe { display: block; border: 0; width: 100%; height: 352px }
+
+/* ---- Share dialog (ShareButton.jsx) ----------------------------------------- */
+.share-dialog {
+  width: min(520px, calc(100vw - 2rem)); padding: 1.2rem; color: var(--ink); background: var(--paper);
+  border: 3px solid var(--ink); box-shadow: 8px 8px 0 0 var(--accent); animation: pop .2s ease-out;
+}
+.share-dialog::backdrop { background: #0008 }
+.share-dialog h2 { margin: 0 0 .8rem; display: flex; justify-content: space-between; align-items: center }
+.share-dialog img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); margin-bottom: 1rem }
+.share-actions { display: flex; flex-wrap: wrap; gap: .6rem }
+.now-actions { grid-column: 1/-1; display: flex; gap: .6rem; flex-wrap: wrap }
+
+/* ---- Status & footer ------------------------------------------------------- */
+.error { background: #fde8e4; color: #7a1f10; padding: .8rem; border: 2px solid #7a1f10; box-shadow: 3px 3px 0 0 #7a1f10; font-weight: 600 }
+.loading { font-weight: 800; animation: pulse 1s ease-in-out infinite alternate }
+.dim { opacity: .6; transition: opacity .2s }
+footer { text-align: center; font-weight: 600; padding: 1.5rem; border-top: 2px dashed var(--zinc-300); margin-top: 2rem }
+
+/* ---- Animations ------------------------------------------------------------ */
+@keyframes float { 50% { transform: translateY(-8px) } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) } }
+@keyframes pulse { to { opacity: .4 } }
+@keyframes wiggle { 25% { transform: rotate(-3deg) } 75% { transform: rotate(3deg) } }
+@keyframes pop-heart { 50% { transform: scale(1.2) } }
+@keyframes swipe { from { background-size: 0% 45% } }
+
+/* ---- Responsive & accessibility -------------------------------------------- */
+@media (max-width: 600px) {
+  .now { grid-template-columns: 1fr }
+  .now .float { grid-row: 1; justify-self: start }
+  .now .wx { --wx-size: 84px !important }
+  .temp { font-size: 3.5rem }
+  .search { flex-direction: column }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }

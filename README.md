@@ -153,6 +153,9 @@ render.yaml                     Render deployment blueprint
 4. In Atlas **Network Access**, allow Render's outbound IPs (listed under the service's **Connect** menu), or `0.0.0.0/0` for a class project.
 5. Run `npm run seed` once against the production database if it is a different one.
 
+## AI assistance
+Portions of this project were developed with help from Claude (Anthropic), an AI coding assistant, including code, debugging, deployment configuration and documentation. All code was reviewed, tested and is understood by me.
+
 ## Notes for evaluation
 - "Use my location" needs HTTPS or `localhost` (a browser rule), so it works locally and on the deployed site but not over a LAN IP.
 - The Spotify player needs a network connection to Spotify; everything else works without it.
